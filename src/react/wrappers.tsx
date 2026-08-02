@@ -1,4 +1,9 @@
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import {
+  type ReactNode,
+  type ButtonHTMLAttributes,
+  cloneElement,
+  isValidElement,
+} from "react";
 
 type HotkeyActionBase = {
   scope?: string;
@@ -28,6 +33,19 @@ type HotkeyDataAttributes = {
   "data-hotkey-hint"?: string;
 };
 
+function getAccessKey(hotkey: string): string | undefined {
+  const firstBinding = hotkey.split(",")[0]?.trim() ?? "";
+  const binding = firstBinding.replace(/^(mac|win|linux):/, "");
+  const tokens = binding.split(/[\s+]+/).filter(Boolean);
+  const lastToken = tokens[tokens.length - 1];
+
+  if (lastToken && /^[a-z0-9]$/i.test(lastToken)) {
+    return lastToken.toLowerCase();
+  }
+
+  return undefined;
+}
+
 function buildDataAttributes(options: HotkeyActionBase): HotkeyDataAttributes {
   const attributes: HotkeyDataAttributes = {};
 
@@ -49,13 +67,17 @@ export function HotkeyAction({
   className,
   ...options
 }: HotkeyActionProps) {
+  const accessKey = getAccessKey(hotkey);
+
   return (
     <span
       data-hotkey={hotkey.toLowerCase()}
       className={className}
       {...buildDataAttributes(options)}
     >
-      {children}
+      {isValidElement(children) && accessKey
+        ? cloneElement(children, { accessKey })
+        : children}
     </span>
   );
 }
@@ -82,9 +104,12 @@ export function HotkeyButton({
     ...buttonProps
   } = props;
 
+  const accessKey = getAccessKey(hotkey);
+
   return (
     <button
       data-hotkey={hotkey.toLowerCase()}
+      accessKey={accessKey}
       {...buildDataAttributes({
         scope,
         active,
