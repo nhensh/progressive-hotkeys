@@ -177,4 +177,4 @@ All of these can be set directly on HTML or via the React wrapper props.
 
 ## Demo
 
-A Next.js demo project is available in `progressive-hotkeys-demo` and shows input, form, volume, link, modal and OS-specific examples.
+A Next.js demo project is available at [`nhensh/progressive-hotkeys-demo`](https://github.com/nhensh/progressive-hotkeys-demo). It shows input, form, volume, link, modal and OS-specific examples.
